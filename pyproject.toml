@@ -108,6 +108,7 @@ publish = [
 version = {attr = "psqlextra._version.__version__"}
 
 [tool.setuptools.packages.find]
+include = ["psqlextra*"]
 exclude = ["tests*"]
 
 [tool.setuptools.package-data]
