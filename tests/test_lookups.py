@@ -1,4 +1,4 @@
-from django.db import models
+from django.db import connection, models
 
 from .fake_model import get_fake_model
 
@@ -100,3 +100,13 @@ def test_invalues_lookup_related_field_subquery():
         )
     )
     assert results == [a, b]
+
+
+def test_invalues_lookup_as_sql_returns_tuple_params():
+    model = get_fake_model({"name": models.TextField()})
+    query = model.objects.filter(name__invalues=["a", "b"]).query
+    compiler = query.get_compiler(connection=connection)
+
+    _, params = query.where.children[0].as_sql(compiler, connection)
+
+    assert isinstance(params, tuple)

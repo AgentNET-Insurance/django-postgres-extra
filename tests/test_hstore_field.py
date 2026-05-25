@@ -1,5 +1,6 @@
 import pytest
 
+from psqlextra.expressions import HStoreValue
 from psqlextra.fields import HStoreField
 
 
@@ -32,3 +33,14 @@ def test_hstore_field_get_prep_value(input, output):
     properly."""
 
     assert HStoreField().get_prep_value(input) == output
+
+
+def test_hstore_value_as_sql_returns_tuple_params():
+    """Django 6 expects expression params to be immutable tuples."""
+
+    sql, params = HStoreValue({"key": "value", "missing": None}).as_sql(
+        None, None
+    )
+
+    assert sql == "hstore(%s, %s) || hstore(%s, NULL)"
+    assert params == ("key", "value", "missing")

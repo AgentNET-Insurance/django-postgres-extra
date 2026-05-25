@@ -139,6 +139,41 @@ def test_make_migration_create_materialized_view_model(fake_app):
 
 
 @pytest.mark.parametrize(
+    "operation",
+    [
+        operations.PostgresCreatePartitionedModel(
+            "test",
+            fields=[("name", models.TextField())],
+            partitioning_options={
+                "method": PostgresPartitioningMethod.LIST,
+                "key": "name",
+            },
+        ),
+        operations.PostgresCreateViewModel(
+            "test",
+            fields=[("name", models.TextField())],
+        ),
+        operations.PostgresCreateMaterializedViewModel(
+            "test",
+            fields=[("name", models.TextField())],
+        ),
+    ],
+)
+def test_create_model_state_forwards_adds_empty_model_option_lists(operation):
+    """Django's migration autodetector mutates model state option lists."""
+
+    state = ProjectState()
+
+    operation.state_forwards("tests", state)
+
+    options = state.models[("tests", "test")].options
+    assert options["indexes"] == []
+
+    if django.VERSION >= (2, 2):
+        assert options["constraints"] == []
+
+
+@pytest.mark.parametrize(
     "define_view_model",
     [define_fake_materialized_view_model, define_fake_view_model],
 )
